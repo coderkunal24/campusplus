@@ -1,0 +1,13 @@
+{
+  "name": "campuspulse",
+  "private": true,
+  "version": "1.0.0",
+  "description": "CampusPulse — Daily attendance recovery and deadline planner for students.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test logic.test.js",
+    "lint": "node --check logic.js && node --check app.js && node --check logic.test.js",
+    "build": "node --check logic.js && node --check app.js && node --test logic.test.js",
+    "dev": "node -e \"import('node:http').then(({default:http})=>import('node:fs').then(({default:fs})=>import('node:path').then(({default:path})=>{const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml'};const root=process.cwd();http.createServer((req,res)=>{const clean=(req.url||'/').split('?')[0];const rel=clean==='/'?'index.html':clean.replace(/^\\/+/, '');const target=path.resolve(root,rel);if(!target.startsWith(root+path.sep)&&target!==root){res.writeHead(403);res.end('Forbidden');return;}fs.readFile(target,(err,data)=>{if(err){res.writeHead(404);res.end('Not found');return;}res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream'});res.end(data);});}).listen(3000,'0.0.0.0',()=>console.log('CampusPulse serving on http://0.0.0.0:3000'));})))\""
+  }
+}

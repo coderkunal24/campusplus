@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
+    <title>CampusPulse — Daily Attendance &amp; Deadline Planner</title>
+    <meta
+      name="description"
+      content="One daily student dashboard that combines attendance recovery math and deadline urgency into your top 3 actions today."
+    />
+    <meta property="og:title" content="CampusPulse — Daily Attendance &amp; Deadline Planner" />
+    <meta
+      property="og:description"
+      content="Know whether to attend a borderline class or tackle an overdue lab with one unified daily priority plan."
+    />
+    <meta property="og:type" content="website" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234338CA'/%3E%3Cpath d='M6 17h4l3-7 5 12 3-5h5' fill='none' stroke='%232DD4BF' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-wordmark" href="#top">CampusPulse</a>
+
+        <nav class="header-nav" aria-label="Dashboard sections">
+          <a class="nav-link" href="#todays-plan">Today's Plan</a>
+          <a class="nav-link" href="#attendance-section">Attendance</a>
+          <a class="nav-link" href="#deadlines-section">Deadlines</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="theme-toggle"
+            class="btn btn-secondary btn-compact"
+            aria-pressed="false"
+          >
+            Dark mode
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="container page-main">
+      <section class="hero-panel" aria-labelledby="hero-heading">
+        <div class="hero-copy">
+          <p class="hero-kicker">Campus Ecosystem · Daily Triage</p>
+          <h1 id="hero-heading" class="hero-title">What deserves your focus today</h1>
+          <p class="hero-subtitle">
+            Track attendance margins and deadline pressure in one place so you never notice a threshold drop or crunch too late.
+          </p>
+        </div>
+
+        <div class="hero-controls" aria-label="Dataset actions">
+          <button type="button" id="load-sample-btn" class="btn btn-primary">
+            Load sample data
+          </button>
+          <button type="button" id="delete-data-btn" class="btn btn-danger-outline">
+            Delete my data
+          </button>
+        </div>
+      </section>
+
+      <div
+        id="confirm-delete-bar"
+        class="confirm-banner"
+        role="alertdialog"
+        aria-labelledby="confirm-delete-title"
+        aria-describedby="confirm-delete-desc"
+        hidden
+      >
+        <div class="confirm-banner-text">
+          <strong id="confirm-delete-title">Delete all local data?</strong>
+          <span id="confirm-delete-desc">
+            This clears all subjects and deadlines stored in this browser. Your theme preference is kept.
+          </span>
+        </div>
+        <div class="confirm-banner-actions">
+          <button type="button" id="confirm-delete-yes" class="btn btn-danger">
+            Confirm delete
+          </button>
+          <button type="button" id="confirm-delete-cancel" class="btn btn-secondary">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+      <section class="kpi-strip" aria-label="Daily overview">
+        <article class="kpi-card">
+          <p class="kpi-label">Today's actions</p>
+          <p id="kpi-actions" class="kpi-value">0</p>
+          <p id="kpi-actions-sub" class="kpi-note">Top priorities queued</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">At-risk subjects</p>
+          <p id="kpi-at-risk" class="kpi-value">0</p>
+          <p id="kpi-at-risk-sub" class="kpi-note">Below target attendance</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Overdue deadlines</p>
+          <p id="kpi-overdue" class="kpi-value">0</p>
+          <p id="kpi-overdue-sub" class="kpi-note">Immediate attention</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Pending workload</p>
+          <p id="kpi-effort" class="kpi-value">0h</p>
+          <p id="kpi-effort-sub" class="kpi-note">Across active tasks</p>
+        </article>
+      </section>
+
+      <section id="todays-plan" class="plan-section" aria-labelledby="plan-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="plan-heading" class="section-title">Today's Plan</h2>
+            <p class="section-subtitle">
+              Your top 3 highest-impact actions ranked across attendance recovery and deadline urgency.
+            </p>
+          </div>
+          <p id="plan-date-label" class="section-meta"></p>
+        </div>
+
+        <div id="todays-plan-list" class="plan-grid"></div>
+      </section>
+
+      <div class="planner-columns">
+        <section id="attendance-section" class="planner-panel" aria-labelledby="attendance-heading">
+          <div class="section-header">
+            <div>
+              <h2 id="attendance-heading" class="section-title">Attendance Planner</h2>
+              <p class="section-subtitle">
+                See exact safe absences or consecutive classes needed to recover.
+              </p>
+            </div>
+            <p id="attendance-count-label" class="section-meta">0 subjects</p>
+          </div>
+
+          <form id="subject-form" class="entry-form" novalidate>
+            <input type="hidden" id="subject-edit-id" value="" />
+            <div class="form-grid">
+              <div class="field field-span-2">
+                <label class="field-label" for="subject-name">Subject name</label>
+                <input
+                  id="subject-name"
+                  name="name"
+                  type="text"
+                  class="field-input"
+                  maxlength="60"
+                  autocomplete="off"
+                  placeholder="e.g., Data Structures"
+                  aria-describedby="subject-name-error"
+                  required
+                />
+                <p id="subject-name-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="subject-attended">Attended</label>
+                <input
+                  id="subject-attended"
+                  name="attended"
+                  type="number"
+                  class="field-input"
+                  min="0"
+                  max="2000"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="14"
+                  aria-describedby="subject-attended-error"
+                  required
+                />
+                <p id="subject-attended-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="subject-total">Total held</label>
+                <input
+                  id="subject-total"
+                  name="total"
+                  type="number"
+                  class="field-input"
+                  min="0"
+                  max="2000"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="22"
+                  aria-describedby="subject-total-error"
+                  required
+                />
+                <p id="subject-total-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="field field-span-2">
+                <label class="field-label" for="subject-min">Minimum % required (default 75)</label>
+                <input
+                  id="subject-min"
+                  name="minPercent"
+                  type="number"
+                  class="field-input"
+                  min="1"
+                  max="100"
+                  step="0.5"
+                  inputmode="decimal"
+                  value="75"
+                  aria-describedby="subject-min-error"
+                />
+                <p id="subject-min-error" class="field-error" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="subject-submit-btn" class="btn btn-primary">
+                Add subject
+              </button>
+              <button type="button" id="subject-cancel-btn" class="btn btn-secondary" hidden>
+                Cancel edit
+              </button>
+            </div>
+          </form>
+
+          <div id="subject-list" class="item-list" aria-live="polite"></div>
+        </section>
+
+        <section id="deadlines-section" class="planner-panel" aria-labelledby="deadlines-heading">
+          <div class="section-header">
+            <div>
+              <h2 id="deadlines-heading" class="section-title">Deadline Planner</h2>
+              <p class="section-subtitle">
+                Automatically ranked by due date urgency and estimated effort hours.
+              </p>
+            </div>
+            <div class="filter-tabs" role="tablist" aria-label="Filter deadlines">
+              <button
+                type="button"
+                class="filter-tab is-active"
+                role="tab"
+                aria-selected="true"
+                data-filter="all"
+              >
+                All
+              </button>
+              <button
+                type="button"
+                class="filter-tab"
+                role="tab"
+                aria-selected="false"
+                data-filter="active"
+              >
+                Active
+              </button>
+              <button
+                type="button"
+                class="filter-tab"
+                role="tab"
+                aria-selected="false"
+                data-filter="completed"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+
+          <form id="deadline-form" class="entry-form" novalidate>
+            <input type="hidden" id="deadline-edit-id" value="" />
+            <div class="form-grid">
+              <div class="field field-span-2">
+                <label class="field-label" for="deadline-title">Task title</label>
+                <input
+                  id="deadline-title"
+                  name="title"
+                  type="text"
+                  class="field-input"
+                  maxlength="80"
+                  autocomplete="off"
+                  placeholder="e.g., Kernel Scheduler Lab"
+                  aria-describedby="deadline-title-error"
+                  required
+                />
+                <p id="deadline-title-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="deadline-due">Due date</label>
+                <input
+                  id="deadline-due"
+                  name="dueDate"
+                  type="date"
+                  class="field-input"
+                  aria-describedby="deadline-due-error"
+                  required
+                />
+                <p id="deadline-due-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="deadline-effort">Effort (hours)</label>
+                <input
+                  id="deadline-effort"
+                  name="effortHours"
+                  type="number"
+                  class="field-input"
+                  min="0.5"
+                  max="200"
+                  step="0.5"
+                  inputmode="decimal"
+                  placeholder="3"
+                  aria-describedby="deadline-effort-error"
+                  required
+                />
+                <p id="deadline-effort-error" class="field-error" role="alert"></p>
+              </div>
+
+              <div class="field field-span-2">
+                <label class="field-label" for="deadline-subject">Course tag (optional)</label>
+                <input
+                  id="deadline-subject"
+                  name="subject"
+                  type="text"
+                  class="field-input"
+                  maxlength="40"
+                  autocomplete="off"
+                  placeholder="e.g., Operating Systems"
+                  aria-describedby="deadline-subject-error"
+                />
+                <p id="deadline-subject-error" class="field-error" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="deadline-submit-btn" class="btn btn-primary">
+                Add deadline
+              </button>
+              <button type="button" id="deadline-cancel-btn" class="btn btn-secondary" hidden>
+                Cancel edit
+              </button>
+            </div>
+          </form>
+
+          <div id="deadline-list" class="item-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-note">CampusPulse · Stored locally in your browser · Zero tracking or accounts required</p>
+      </div>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
